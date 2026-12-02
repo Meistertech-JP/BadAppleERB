@@ -85,5 +85,6 @@
     "pypy_8_0_1_fps": 29.4,
     "cpython_3_12_10_fps": 5.9
   },
-  "scope": "The full generated verification report is included in the release candidate packages. Historical v1.0.0 records remain separate."
+  "scope": "The full generated verification report is included in the release candidate packages. Historical v1.0.0 records remain separate.",
+  "additional_linux_measurement": "validation/runtime_3_1_0_linux_additional.json"
 }

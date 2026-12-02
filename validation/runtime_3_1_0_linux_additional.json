@@ -1,0 +1,50 @@
+{
+  "engine": "PyEmuera 3.1.0",
+  "engine_sha256": "0774be7754c861ad67930548a8cbb3746b7a41dfa7b12a362f9928b770ac9d1c",
+  "tested_commit": "5303363fee5466edc56b4015634f814aa5404166",
+  "environment": {
+    "os": "Debian GNU/Linux 13.3",
+    "architecture": "x86_64",
+    "kernel": "6.18.64",
+    "cpu": "AMD EPYC 9V74",
+    "terminal": "80x25 PTY",
+    "cpu_quota": 4,
+    "method": "Concurrent processes on disjoint two-CPU affinity sets; each includes its terminal capture process; shared host resources remain."
+  },
+  "mode": "BA_REALTIME_AUDIT",
+  "results": {
+    "cpython": {
+      "version": "3.13.5",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "rendered": 1546,
+      "skipped": 5027,
+      "elapsed_ms": 219100,
+      "overrun_ms": 0,
+      "mean_fps": 7.0561387494294845,
+      "matched_distinct_images": 1476,
+      "mismatching_images": 0,
+      "stdout_sha256": "4606b4c6ea0e4e60148f920e4dd834074f3801676c7fb8b412e48f72e857e4ff",
+      "pass": true
+    },
+    "pypy": {
+      "version": "8.0.1 (Python 3.12.15)",
+      "cpu_affinity": [
+        2,
+        3
+      ],
+      "rendered": 6093,
+      "skipped": 480,
+      "elapsed_ms": 219100,
+      "overrun_ms": 0,
+      "mean_fps": 27.809219534459153,
+      "matched_distinct_images": 5953,
+      "mismatching_images": 0,
+      "stdout_sha256": "e87573190086751fb65588798e10c8265d0cb3833480948c02711a6e8c955f85",
+      "pass": true
+    }
+  },
+  "pass": true
+}

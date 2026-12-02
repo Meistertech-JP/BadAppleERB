@@ -34,10 +34,14 @@ Runtime update to PyEmuera 3.1.0. The numerical model, renderer, playback modes,
 | Windows 10 / ConPTY・CPython 3.12.10 | 時間同期 | 5.9 | — | — | — |
 | Ubuntu 24.04 / PTY・PyPy 8.0.1 | 時間同期 | 29.92 | 6,555 | 18 | 219.100秒 |
 | Ubuntu 24.04 / PTY・PyPy 8.0.1 | 全フレーム | 30.00 | 6,573 | 0 | 219.100秒 |
+| Debian 13.3 / PTY・CPython 3.13.5 | 時間同期 | 7.06 | 1,546 | 5,027 | 219.100秒 |
+| Debian 13.3 / PTY・PyPy 8.0.1 | 時間同期 | 27.81 | 6,093 | 480 | 219.100秒 |
 
 80×25 の端末に79×24セルの映像を出力した計測例。Linux の全フレーム再生では、全コマを省略せずに原映像の時間内に再生した。Linux の時間同期で選んだ全6,555コマと、全フレームモードで計算した全6,573コマの端末出力は、連続する同一画面をまとめた照合でそれぞれ6,412画面、6,428画面が一致した。CPython 3.12.16 と PyPy 8.0.1 の論理セル照合でも、それぞれ全12,462,408セルが一致した。
 
-Windows の値は [PyEmuera 3.1.0 README](https://github.com/Meistertech-JP/PyEmuera/blob/v3.1.0/README_ja.md#pypy)、Linux の値は [全編回帰検証](https://github.com/Meistertech-JP/BadAppleERB/actions/runs/46784917053)（`BA_REALTIME_AUDIT`、`BA_PLAY`）による。平均 fps は映像区間の計算・表示コマ数を再生秒数で割った値。初期化・データ読み込み・メニューの操作時間は含めない。異なる環境での観測値であり、すべての環境で同じ速度になることを保証するものではない。
+Debian 13.3での追加計測は、AMD EPYC 9V74環境でCPUアフィニティを2コアずつ分離して同時に実行した。両処理系とも端末出力の照合に合格し、再生時間の超過は0 msだった。共有ホスト資源と処理系のバージョンが異なるため、Ubuntu・Windowsの値とは別の計測例として扱う。[追加計測記録](../validation/runtime_3_1_0_linux_additional.json)
+
+Windows の値は [PyEmuera 3.1.0 README](https://github.com/Meistertech-JP/PyEmuera/blob/v3.1.0/README_ja.md#pypy)、Ubuntu の値は [全編回帰検証](https://github.com/Meistertech-JP/BadAppleERB/actions/runs/46784917053)（`BA_REALTIME_AUDIT`、`BA_PLAY`）による。平均 fps は映像区間の計算・表示コマ数を再生秒数で割った値。初期化・データ読み込み・メニューの操作時間は含めない。異なる環境での観測値であり、すべての環境で同じ速度になることを保証するものではない。
 
 ### Windows の UTF-8 起動処理
 
@@ -109,10 +113,14 @@ Both modes share the numerical model and renderer. Time-synchronized playback fo
 | Windows 10 / ConPTY · CPython 3.12.10 | Time-synchronized | 5.9 | — | — | — |
 | Ubuntu 24.04 / PTY · PyPy 8.0.1 | Time-synchronized | 29.92 | 6,555 | 18 | 219.100 s |
 | Ubuntu 24.04 / PTY · PyPy 8.0.1 | All frames | 30.00 | 6,573 | 0 | 219.100 s |
+| Debian 13.3 / PTY · CPython 3.13.5 | Time-synchronized | 7.06 | 1,546 | 5,027 | 219.100 s |
+| Debian 13.3 / PTY · PyPy 8.0.1 | Time-synchronized | 27.81 | 6,093 | 480 | 219.100 s |
 
 These observations use a 79 × 24-cell movie in an 80 × 25 terminal. In the Linux all-frame run, every source frame was calculated and presented within the original duration. After collapsing consecutive identical images, all 6,412 distinct presentations in the time-synchronized run and all 6,428 in the all-frame run matched the reference. The logical-cell verification with CPython 3.12.16 and PyPy 8.0.1 also matched all 12,462,408 cells for each interpreter.
 
-Windows observations: [PyEmuera 3.1.0 README](https://github.com/Meistertech-JP/PyEmuera/blob/v3.1.0/README_en.md#pypy). Linux observations: [full regression run](https://github.com/Meistertech-JP/BadAppleERB/actions/runs/46784917053) (`BA_REALTIME_AUDIT` and `BA_PLAY`). Mean fps is the number of calculated/presented frames divided by the movie duration. Initialization, payload loading and menu interaction are excluded. These are observations from different environments, not a guaranteed speed or a controlled cross-platform comparison.
+The additional Debian 13.3 measurements ran concurrently on disjoint two-CPU affinity sets on an AMD EPYC 9V74 host. Both terminal-output comparisons passed with zero timeline overrun. Shared resources and interpreter versions differ from the other environments, so these results are reported separately. [Additional measurement record](../validation/runtime_3_1_0_linux_additional.json).
+
+Windows observations: [PyEmuera 3.1.0 README](https://github.com/Meistertech-JP/PyEmuera/blob/v3.1.0/README_en.md#pypy). Ubuntu observations: [full regression run](https://github.com/Meistertech-JP/BadAppleERB/actions/runs/46784917053) (`BA_REALTIME_AUDIT` and `BA_PLAY`). Mean fps is the number of calculated/presented frames divided by the movie duration. Initialization, payload loading and menu interaction are excluded. These are observations from different environments, not a guaranteed speed or a controlled cross-platform comparison.
 
 ### Windows UTF-8 startup
 
