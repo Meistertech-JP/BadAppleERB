@@ -1,0 +1,47 @@
+name: Runtime 3.1.0 regression and packaging
+on:
+  push:
+    branches:
+      - upgrade/pyemuera-3.1.0
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-and-package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-dejavu-core fonts-noto-cjk
+          python -m pip install -r requirements-build.txt
+      - name: Download pinned PyPy packages
+        run: python download_pypy.py --out upstream
+      - name: Verify and package
+        env:
+          PYTHONUTF8: '1'
+          PYTHONIOENCODING: utf-8
+        run: python upgrade_runtime.py --upstream-dir upstream --out deliverables
+      - name: Upload verified release candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: BadAppleERB-v1.0.1-release-candidates
+          path: |
+            deliverables/*.zip
+            deliverables/*.tar.gz
+            deliverables/*.json
+            deliverables/*.webp
+            deliverables/SHA256SUMS.txt
+          if-no-files-found: error
+      - name: Preserve regression reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BadAppleERB-v1.0.1-regression-evidence
+          path: deliverables/evidence/**/report.json
+          if-no-files-found: ignore
