@@ -73,6 +73,10 @@ Windows 版は Windows UCRT と Microsoft x64 Visual C++ ランタイム、Linux
 
 一致の基準は、縮小後の79×24セルの明度です。端末での見た目にはフォントの字形、行間、文字セルの縦横比が影響します。元映像の4:3に近づけるには、文字セルの高さを幅の約2.47倍にするのが目安です。詳しい生成方法と両再生方式は [HOW_IT_WORKS_ja.txt](runtime/HOW_IT_WORKS_ja.txt) にまとめています。
 
+## PyEmuera 3.1.0 での再生性能
+
+Linux の全編検証では、PyPy 8.0.1 を用いた時間同期再生は **29.92 fps（6,555/6,573コマ）**、全フレーム再生は **30.00 fps（6,573/6,573コマ）** で、どちらも219.100秒でした。Windows 10での時間同期はPyPyで29.4 fps、CPythonで5.9 fpsでした。計測条件と出典は[日英リリースノート](docs/RELEASE_NOTES_ja_en.md)を参照してください。
+
 ## ソースから実行する
 
 Python 3.10以上を用意し、リポジトリの `runtime` ディレクトリーで起動します。
@@ -128,6 +132,8 @@ Type a number and press Enter:
 - **`0` — Exit.** Playback returns to the menu automatically; Ctrl+C interrupts the program.
 
 The Windows launcher configures UTF-8 through `console_utf8.py` and restores the changed console code pages afterward. Keep the launcher and helper from the same package together. The final movie frame is displayed in time-synchronized mode; work that crosses the end boundary can extend playback by the processing time required to finish.
+
+With PyEmuera 3.1.0 and PyPy 8.0.1, Linux full-length playback reached 29.92 fps in time-synchronized mode and 30.00 fps in all-frame mode, both taking 219.100 seconds. The published Windows 10 time-synchronized measurements are 29.4 fps with PyPy and 5.9 fps with CPython. See the [release notes](docs/RELEASE_NOTES_ja_en.md) for measurement conditions and sources.
 
 To run the repository with an installed Python 3.10 or later, enter `runtime/` and run `python -B console_utf8.py PyEmuera.pyz .`. Use `python3` if that is your interpreter's command name. Normal playback does not require the original MP4, FFmpeg, or NumPy.
 

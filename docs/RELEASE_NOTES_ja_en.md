@@ -26,6 +26,19 @@ Runtime update to PyEmuera 3.1.0. The numerical model, renderer, playback modes,
 
 両方式は共通の数値モデルと描画処理を使用します。時間同期は30 fps・**219.100秒（3分39.1秒）**の時間軸を基準に進み、最終フレームを表示します。終端をまたいだ計算・表示に必要な時間は、目標時間を超過することがあります。全フレームはコマを省略せず、処理性能に応じて再生時間が長くなります。
 
+### 全編再生の計測（PyEmuera 3.1.0）
+
+| 環境・処理系 | 再生方式 | 平均 fps | 計算・表示コマ数 | 省略コマ数 | 映像区間 |
+|---|---|---:|---:|---:|---:|
+| Windows 10 / ConPTY・PyPy 8.0.1 | 時間同期 | 29.4 | — | — | — |
+| Windows 10 / ConPTY・CPython 3.12.10 | 時間同期 | 5.9 | — | — | — |
+| Ubuntu 24.04 / PTY・PyPy 8.0.1 | 時間同期 | 29.92 | 6,555 | 18 | 219.100秒 |
+| Ubuntu 24.04 / PTY・PyPy 8.0.1 | 全フレーム | 30.00 | 6,573 | 0 | 219.100秒 |
+
+80×25 の端末に79×24セルの映像を出力した計測例。Linux の全フレーム再生では、全コマを省略せずに原映像の時間内に再生した。Linux の時間同期で選んだ全6,555コマと、全フレームモードで計算した全6,573コマの端末出力は、連続する同一画面をまとめた照合でそれぞれ6,412画面、6,428画面が一致した。CPython 3.12.16 と PyPy 8.0.1 の論理セル照合でも、それぞれ全12,462,408セルが一致した。
+
+Windows の値は [PyEmuera 3.1.0 README](https://github.com/Meistertech-JP/PyEmuera/blob/v3.1.0/README_ja.md#pypy)、Linux の値は [全編回帰検証](https://github.com/Meistertech-JP/BadAppleERB/actions/runs/46784917053)（`BA_REALTIME_AUDIT`、`BA_PLAY`）による。平均 fps は映像区間の計算・表示コマ数を再生秒数で割った値。初期化・データ読み込み・メニューの操作時間は含めない。異なる環境での観測値であり、すべての環境で同じ速度になることを保証するものではない。
+
 ### Windows の UTF-8 起動処理
 
 `BadAppleERB.cmd` は `console_utf8.py` を通して起動し、コンソールの入出力と Python の標準ストリームを UTF-8 に設定します。日本語メニューの出力とコンソールのコードページをそろえ、起動前の入力・出力コードページをそれぞれ保存して、終了処理で復元します。`BadAppleERB_CPython.cmd` も同じ起動経路を使用します。
@@ -87,6 +100,19 @@ Bad Apple!! ERB plays a 79-column × 24-row character animation through a title 
 Type a number and press Enter. Playback returns to the menu for another selection. The title artwork depicts a ribboned silhouette, an apple, and a witch hat and broom.
 
 Both modes share the numerical model and renderer. Time-synchronized playback follows the **30 fps, 219.100-second** timeline and displays the final frame. Calculation or presentation that crosses the end boundary can extend playback by the work required to finish. All-frame playback preserves every frame and can take longer when processing is slow.
+
+### Full-length playback measurements (PyEmuera 3.1.0)
+
+| Environment and interpreter | Playback mode | Mean fps | Calculated/presented frames | Skipped frames | Movie duration |
+|---|---|---:|---:|---:|---:|
+| Windows 10 / ConPTY · PyPy 8.0.1 | Time-synchronized | 29.4 | — | — | — |
+| Windows 10 / ConPTY · CPython 3.12.10 | Time-synchronized | 5.9 | — | — | — |
+| Ubuntu 24.04 / PTY · PyPy 8.0.1 | Time-synchronized | 29.92 | 6,555 | 18 | 219.100 s |
+| Ubuntu 24.04 / PTY · PyPy 8.0.1 | All frames | 30.00 | 6,573 | 0 | 219.100 s |
+
+These observations use a 79 × 24-cell movie in an 80 × 25 terminal. In the Linux all-frame run, every source frame was calculated and presented within the original duration. After collapsing consecutive identical images, all 6,412 distinct presentations in the time-synchronized run and all 6,428 in the all-frame run matched the reference. The logical-cell verification with CPython 3.12.16 and PyPy 8.0.1 also matched all 12,462,408 cells for each interpreter.
+
+Windows observations: [PyEmuera 3.1.0 README](https://github.com/Meistertech-JP/PyEmuera/blob/v3.1.0/README_en.md#pypy). Linux observations: [full regression run](https://github.com/Meistertech-JP/BadAppleERB/actions/runs/46784917053) (`BA_REALTIME_AUDIT` and `BA_PLAY`). Mean fps is the number of calculated/presented frames divided by the movie duration. Initialization, payload loading and menu interaction are excluded. These are observations from different environments, not a guaranteed speed or a controlled cross-platform comparison.
 
 ### Windows UTF-8 startup
 

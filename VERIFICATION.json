@@ -1,8 +1,89 @@
 {
+  "version": "1.0.1",
   "engine": "PyEmuera 3.1.0",
+  "engine_commit": "182e9dea6deb243f9db81795ea7a080606769d33",
   "engine_sha256": "0774be7754c861ad67930548a8cbb3746b7a41dfa7b12a362f9928b770ac9d1c",
-  "baseline": "v1.0.0",
-  "status": "pending",
-  "pass": false,
-  "scope": "New runtime requires regression verification. Previous engine evidence remains in baseline/ and validation/; it is not acceptance of this engine."
+  "status": "passed",
+  "pass": true,
+  "verified_commit": "5303363fee5466edc56b4015634f814aa5404166",
+  "source_model_and_renderer": "unchanged from v1.0.0; 25 frozen Git blobs match",
+  "reference_gray_sha256": "d9d69b416e4ed9d3b87465b0a003e038630ccf7a126054c045c9e76218052029",
+  "environment": {
+    "os": "Ubuntu 24.04",
+    "terminal": [
+      80,
+      25
+    ],
+    "cpython": "3.12.16",
+    "pypy": "8.0.1 (Python 3.12.15)"
+  },
+  "logical_trace": {
+    "cpython": {
+      "frames": 6573,
+      "cells": 12462408,
+      "mismatching_cells": 0,
+      "seconds": 518.282534355
+    },
+    "pypy": {
+      "frames": 6573,
+      "cells": 12462408,
+      "mismatching_cells": 0,
+      "seconds": 88.768290259
+    },
+    "trace_sha256": "ef4877bfe40dc7883e8e3d2d38d6a1e37b04bff84a59edf5bc2a4f11620bc8d4"
+  },
+  "seek": {
+    "requests_per_interpreter": 35,
+    "cells_per_interpreter": 66360,
+    "mismatching_cells": 0
+  },
+  "pypy_playback": {
+    "time_synchronized": {
+      "rendered": 6555,
+      "skipped": 18,
+      "elapsed_ms": 219100,
+      "overrun_ms": 0,
+      "matched_distinct_images": 6412,
+      "mismatching_images": 0
+    },
+    "all_frames": {
+      "rendered": 6573,
+      "skipped": 0,
+      "elapsed_ms": 219100,
+      "matched_distinct_images": 6428,
+      "mismatching_images": 0
+    }
+  },
+  "menu": {
+    "cpython": "pass",
+    "pypy": "pass",
+    "scope": "Production menu invalid input and exit, plus isolated 120-frame menu branch sequences"
+  },
+  "utf8_bootstrap": {
+    "tests": 11,
+    "failures": 0,
+    "scope": "Controlled API response tests"
+  },
+  "archive_readback": {
+    "windows_files": 3972,
+    "linux_files_and_links": 3355,
+    "source_files": 120,
+    "pass": true
+  },
+  "evidence": {
+    "run_url": "https://github.com/Meistertech-JP/BadAppleERB/actions/runs/46784917053",
+    "run_id": 46784917053,
+    "release_candidates_artifact_id": 15559638147,
+    "regression_evidence_artifact_id": 15559618223,
+    "full_verification_report_sha256": "24e50005184eeed350e8673c66cae44f8bc8e6b37dbde4b57e01a24bcf6c3d93"
+  },
+  "windows_reference": {
+    "source": "https://github.com/Meistertech-JP/PyEmuera/blob/v3.1.0/README_ja.md#pypy",
+    "os": "Windows 10",
+    "terminal": "80x25 ConPTY",
+    "mode": "time-synchronized",
+    "pypy_8_0_1_fps": 29.4,
+    "cpython_3_12_10_fps": 5.9
+  },
+  "scope": "The full generated verification report is included in the release candidate packages. Historical v1.0.0 records remain separate."
 }
