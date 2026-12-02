@@ -18,10 +18,10 @@
 
 | Release asset | 内容 |
 |---|---|
-| `BadAppleERB_79x24_menu_win64_PyPy.zip` | Windows x64向け。PyPy 同梱 |
-| `BadAppleERB_79x24_menu_linux64_PyPy.tar.gz` | Linux x86_64向け。PyPy 同梱 |
-| `BadAppleERB_79x24_menu_source.zip` | 生成用スクリプト、参照データ、実行用ファイルを含むソース一式 |
-| `BadAppleERB_79x24_menu_verification.json` | 再構成・再生処理などの確認結果 |
+| `BadAppleERB_79x24_v1.0.1_win64_PyPy.zip` | Windows x64向け。PyPy 同梱 |
+| `BadAppleERB_79x24_v1.0.1_linux64_PyPy.tar.gz` | Linux x86_64向け。PyPy 同梱 |
+| `BadAppleERB_79x24_v1.0.1_source.zip` | 生成用スクリプト、参照データ、実行用ファイルを含むソース一式 |
+| `BadAppleERB_79x24_v1.0.1_verification.json` | 再構成・再生処理などの確認結果 |
 
 アーカイブはフォルダーごと、書き込み可能な場所へ展開してください。端末は **80桁×25行以上**にし、24ビットカラー、ANSI の画面制御、日本語を表示できる等幅フォントを使用します。本編はその中の79桁×24行を使います。
 
@@ -67,7 +67,7 @@ Windows 版は Windows UCRT と Microsoft x64 Visual C++ ランタイム、Linux
 | 映像の時間軸 | 30 fps、6,573フレーム、219.100秒 |
 | 表示文字 | 半角の `#` と空白 |
 | 音声 | なし |
-| 同梱処理系 | PyEmuera 3.0.0、PyPy 8.0.1（Python 3.12.15） |
+| 同梱処理系 | PyEmuera 3.1.0、PyPy 8.0.1（Python 3.12.15） |
 
 元動画を固定条件で79×24セルに縮小し、横方向の区間を時間に沿って追跡した数値モデルを用います。再生時には、各区間の左端・右端・明度を整数式で求め、色付きの `#` と空白から各行を組み立てます。通常の再生に元の MP4、FFmpeg、NumPy は不要です。
 
@@ -108,7 +108,7 @@ PYEMUERA_PYTHON=python3 sh ./run.sh
 | `compiler_geometry.py` | 参照配列から区間の位置・明度の数値モデルを生成 |
 | `pack_geometry.py` | 共有係数と配布用数値データを出力 |
 | `baseline/` / `validation/` | 再構成・再生・メニュー・UTF-8 起動の検証コードと記録 |
-| `bundle_release.py` | 記録済みハッシュを照合して、PyPy 同梱版とソースアーカイブを作成 |
+| `upgrade_runtime.py` | ランタイムの回帰検証と PyPy 同梱版・ソースアーカイブの作成 |
 | [docs/BUILD_RELEASES.md](docs/BUILD_RELEASES.md) | 配布アーカイブの再構築手順 / Rebuilding release archives |
 
 ## ライセンスとクレジット
