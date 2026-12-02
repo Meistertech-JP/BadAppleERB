@@ -1,0 +1,165 @@
+name: Publish BadAppleERB v1.0.1
+on:
+  push:
+    branches:
+      - release/v1.0.1
+    paths:
+      - .github/workflows/publish-v1.0.1.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: badappleerb-release-v1.0.1
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Meistertech-JP/BadAppleERB'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Meistertech-JP/BadAppleERB
+      TARGET: 3c8ed73b2e3786ba4ae4218bc74467506f54148a
+      VERIFIED_HEAD: afb6f83294ab796f2fee2944e814dd5eb28c9ee1
+      VERIFIED_TREE: 0cebc7986d07359daa290d542db67b126aa94ec6
+      RUN_ID: '46823861417'
+      ARTIFACT_ID: '15577264052'
+      ARTIFACT_NAME: BadAppleERB-v1.0.1-release-candidates
+      ARTIFACT_DIGEST: sha256:b8990396d2019128639cbe277fe4037b7ede8fe4814e8fde17689f80efc77ce3
+      TAG: v1.0.1
+      PREFIX: BadAppleERB_79x24_v1.0.1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3c8ed73b2e3786ba4ae4218bc74467506f54148a
+          persist-credentials: false
+      - name: Download exact successful regression artifact
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$VERIFIED_TREE"
+          gh api "repos/$GH_REPO/actions/runs/$RUN_ID" > "$RUNNER_TEMP/verified-run.json"
+          gh api "repos/$GH_REPO/actions/artifacts/$ARTIFACT_ID" > "$RUNNER_TEMP/verified-artifact.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])
+          r=json.loads((p/"verified-run.json").read_text())
+          a=json.loads((p/"verified-artifact.json").read_text())
+          assert r["id"] == int(os.environ["RUN_ID"]) and r["head_sha"] == os.environ["VERIFIED_HEAD"]
+          assert r["status"] == "completed" and r["conclusion"] == "success"
+          assert a["id"] == int(os.environ["ARTIFACT_ID"]) and a["name"] == os.environ["ARTIFACT_NAME"]
+          assert not a["expired"] and a["digest"] == os.environ["ARTIFACT_DIGEST"]
+          assert a["workflow_run"]["id"] == r["id"] and a["workflow_run"]["head_sha"] == r["head_sha"]
+          PY
+          gh run download "$RUN_ID" --repo "$GH_REPO" --name "$ARTIFACT_NAME" --dir "$RUNNER_TEMP/candidate"
+      - name: Verify checksums, archive contents, and source correspondence
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, os, re, subprocess, tarfile, zipfile
+          from pathlib import Path
+          from archive_bundle import file_record, verify_archive
+          root=Path(os.environ["RUNNER_TEMP"])/"candidate"
+          prefix=os.environ["PREFIX"]
+          win=prefix+"_win64_PyPy.zip"
+          linux=prefix+"_linux64_PyPy.tar.gz"
+          source=prefix+"_source.zip"
+          report_name=prefix+"_verification.json"
+          preview=prefix+"_preview.webp"
+          expected={win,linux,source,report_name,preview}
+          hashes={}
+          for line in (root/"SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+              h,n=line.split(None,1)
+              assert re.fullmatch(r"[0-9a-f]{64}",h) and n in expected and n not in hashes
+              hashes[n]=h
+          assert set(hashes)==expected
+          for n,h in hashes.items():
+              assert hashlib.sha256((root/n).read_bytes()).hexdigest()==h,n
+          report_bytes=(root/report_name).read_bytes()
+          report=json.loads(report_bytes)
+          assert report["pass"] is True and report["version"]=="1.0.1"
+          assert report["engine"]=="PyEmuera 3.1.0"
+          assert report["engine_sha256"]=="0774be7754c861ad67930548a8cbb3746b7a41dfa7b12a362f9928b770ac9d1c"
+          assert report["reference_gray_sha256"]=="d9d69b416e4ed9d3b87465b0a003e038630ccf7a126054c045c9e76218052029"
+          for interp in ("cpython","pypy"):
+              v=report["verification"][interp]
+              assert v["trace"]["pass"] and v["trace"]["frames"]==6573 and v["trace"]["cells"]==12462408 and v["trace"]["mismatching_cells"]==0
+              assert v["jumps"]["pass"] and v["jumps"]["frames"]==35 and v["jumps"]["mismatching_cells"]==0
+              assert v["menu_production"]["pass"] and v["menu_branches"]["pass"]
+          for mode in ("all_frames","timeline"):
+              v=report["verification"]["pypy"][mode]
+              assert v["pass"] and v["rendered"]+v["skipped"]==6573
+          assert report["verification"]["pypy"]["all_frames"]["rendered"]==6573
+          assert report["utf8_bootstrap"]["pass"] is True
+          def manifest(name,top,is_tar=False):
+              p=root/name
+              if is_tar:
+                  with tarfile.open(p,"r:gz") as f:
+                      m=json.load(f.extractfile(top+"/MANIFEST.json"))
+              else:
+                  with zipfile.ZipFile(p) as f:
+                      m=json.loads(f.read(top+"/MANIFEST.json"))
+              verify_archive(p,top,m,is_tar)
+              print("Verified",name,len(m),"members")
+              return m
+          wm=manifest(win,prefix)
+          lm=manifest(linux,prefix,True)
+          sm=manifest(source,prefix+"_source")
+          report_rec=file_record(root/report_name)
+          for m in (wm,lm):
+              assert m["VERIFICATION.json"]==report_rec
+              for n,record in report["runtime_files"].items():
+                  assert m[n]==record and file_record(Path("runtime")/n)==record,n
+              assert m["PyEmuera.pyz"]["sha256"]==report["engine_sha256"]
+          files=subprocess.check_output(["git","ls-files","-z"]).decode().split("\0")
+          tracked={n for n in files if n and Path(n).is_file() and not any(part in {".git","logs","__pycache__","pypy","deliverables","upstream"} for part in Path(n).parts)}
+          tracked|={"VERIFICATION.json","runtime/VERIFICATION.json"}
+          assert set(sm)==tracked,(sorted(set(sm)-tracked),sorted(tracked-set(sm)))
+          for n in sorted(tracked):
+              if n in {"VERIFICATION.json","runtime/VERIFICATION.json"}:
+                  assert sm[n]==report_rec,n
+              else:
+                  assert sm[n]==file_record(Path(n)),n
+          assert hashes[preview]==file_record(Path("docs/highlights.webp"))["sha256"]
+          notes=Path("docs/RELEASE_NOTES_ja_en.md").read_text(encoding="utf-8")
+          url="https://github.com/"+os.environ["GH_REPO"]+"/blob/"+os.environ["TAG"]+"/"
+          notes=notes.replace("](highlights.webp)","]("+url+"docs/highlights.webp?raw=true)")
+          notes=notes.replace("](../","]("+url)
+          (Path(os.environ["RUNNER_TEMP"])/"release-notes.md").write_text(notes,encoding="utf-8")
+          print("All artifact hashes and source correspondence checks passed.")
+          print("Current verified playback:",json.dumps({k:report["verification"]["pypy"][k] for k in ("all_frames","timeline")},ensure_ascii=False))
+          PY
+      - name: Create draft release with verified assets
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/candidate"
+          gh api --method POST "repos/$GH_REPO/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$TARGET" > "$RUNNER_TEMP/tag-created.json"
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TARGET"
+          gh release create "$TAG" --repo "$GH_REPO" --verify-tag --draft --title "Bad Apple!! ERB v1.0.1" --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "$PREFIX"_win64_PyPy.zip "$PREFIX"_linux64_PyPy.tar.gz "$PREFIX"_source.zip "$PREFIX"_verification.json "$PREFIX"_preview.webp SHA256SUMS.txt
+      - name: Verify uploaded bytes and publish as latest release
+        run: |
+          set -euo pipefail
+          RELEASE_ID="$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" --jq '.[] | select(.tag_name=="v1.0.1" and .draft==true) | .id')"
+          test -n "$RELEASE_ID"
+          gh api "repos/$GH_REPO/releases/$RELEASE_ID/assets?per_page=100" > "$RUNNER_TEMP/assets.json"
+          python3 - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          p=Path(os.environ["RUNNER_TEMP"])
+          root=p/"candidate"
+          expected={line.split(None,1)[1] for line in (root/"SHA256SUMS.txt").read_text().splitlines()}|{"SHA256SUMS.txt"}
+          assets=json.loads((p/"assets.json").read_text())
+          assert len(assets)==len(expected) and {a["name"] for a in assets}==expected
+          for a in assets:
+              path=root/a["name"]
+              assert a["state"]=="uploaded" and a["size"]==path.stat().st_size,a["name"]
+              assert a["digest"]=="sha256:"+hashlib.sha256(path.read_bytes()).hexdigest(),a["name"]
+              print(a["name"],a["digest"])
+          PY
+          gh api --method PATCH "repos/$GH_REPO/releases/$RELEASE_ID" -F draft=false -F prerelease=false -f make_latest=true > "$RUNNER_TEMP/release-published.json"
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha)" = "$TARGET"
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = "$TAG"
+          gh release view "$TAG" --repo "$GH_REPO" --json url,isDraft,tagName,assets
