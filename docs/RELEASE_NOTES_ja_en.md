@@ -1,4 +1,8 @@
-# Bad Apple!! ERB — リリースノート / Release notes
+# Bad Apple!! ERB v1.0.1 — リリースノート / Release notes
+
+PyEmuera 3.1.0 へのランタイム更新。数値モデル、描画、再生方式、メニュー、PyPy は従来版と共通です。
+
+Runtime update to PyEmuera 3.1.0. The numerical model, renderer, playback modes, menu and PyPy are unchanged.
 
 ![Bad Apple!! ERB — 79×24-cell animation excerpt](highlights.webp)
 
@@ -34,12 +38,12 @@ GitHub の Releases に、次のファイルを収録します。
 
 | ファイル | 内容 |
 |---|---|
-| `BadAppleERB_79x24_menu_win64_PyPy.zip` | Windows x64実行用。PyPy 同梱 |
-| `BadAppleERB_79x24_menu_linux64_PyPy.tar.gz` | Linux x86_64実行用。PyPy 同梱 |
-| `BadAppleERB_79x24_menu_source.zip` | 生成用スクリプト、参照データ、実行用ファイルを含むソース一式 |
-| `BadAppleERB_79x24_menu_verification.json` | 再構成・再生処理などの確認結果 |
+| `BadAppleERB_79x24_v1.0.1_win64_PyPy.zip` | Windows x64実行用。PyPy 同梱 |
+| `BadAppleERB_79x24_v1.0.1_linux64_PyPy.tar.gz` | Linux x86_64実行用。PyPy 同梱 |
+| `BadAppleERB_79x24_v1.0.1_source.zip` | 生成用スクリプト、参照データ、実行用ファイルを含むソース一式 |
+| `BadAppleERB_79x24_v1.0.1_verification.json` | 再構成・再生処理などの確認結果 |
 
-実行用パッケージは **PyEmuera 3.0.0** と **PyPy 8.0.1（Python 3.12.15）** を使用します。PyPy の Python 3.12 実装は上流で beta と位置づけられています。通常の再生に元の MP4、FFmpeg、NumPy は不要です。
+実行用パッケージは **PyEmuera 3.1.0** と **PyPy 8.0.1（Python 3.12.15）** を使用します。PyPy の Python 3.12 実装は上流で beta と位置づけられています。通常の再生に元の MP4、FFmpeg、NumPy は不要です。
 
 ### 起動と表示条件
 
@@ -96,12 +100,12 @@ The GitHub release includes:
 
 | File | Contents |
 |---|---|
-| `BadAppleERB_79x24_menu_win64_PyPy.zip` | Windows x64 runtime with bundled PyPy. |
-| `BadAppleERB_79x24_menu_linux64_PyPy.tar.gz` | Linux x86_64 runtime with bundled PyPy. |
-| `BadAppleERB_79x24_menu_source.zip` | Build scripts, reference data, and runtime files. |
-| `BadAppleERB_79x24_menu_verification.json` | Reconstruction and playback verification results. |
+| `BadAppleERB_79x24_v1.0.1_win64_PyPy.zip` | Windows x64 runtime with bundled PyPy. |
+| `BadAppleERB_79x24_v1.0.1_linux64_PyPy.tar.gz` | Linux x86_64 runtime with bundled PyPy. |
+| `BadAppleERB_79x24_v1.0.1_source.zip` | Build scripts, reference data, and runtime files. |
+| `BadAppleERB_79x24_v1.0.1_verification.json` | Reconstruction and playback verification results. |
 
-The runtime bundles use **PyEmuera 3.0.0** and **PyPy 8.0.1 with Python 3.12.15**. Upstream identifies this Python 3.12 implementation as beta. Normal playback does not require the original MP4, FFmpeg, or NumPy.
+The runtime bundles use **PyEmuera 3.1.0** and **PyPy 8.0.1 with Python 3.12.15**. Upstream identifies this Python 3.12 implementation as beta. Normal playback does not require the original MP4, FFmpeg, or NumPy.
 
 ### Startup and display requirements
 
