@@ -18,10 +18,10 @@
 
 | Release asset | 内容 |
 |---|---|
-| `BadAppleERB_79x24_menu_win64_PyPy.zip` | Windows x64向け。PyPy 同梱 |
-| `BadAppleERB_79x24_menu_linux64_PyPy.tar.gz` | Linux x86_64向け。PyPy 同梱 |
-| `BadAppleERB_79x24_menu_source.zip` | 生成用スクリプト、参照データ、実行用ファイルを含むソース一式 |
-| `BadAppleERB_79x24_menu_verification.json` | 再構成・再生処理などの確認結果 |
+| `BadAppleERB_79x24_v1.0.1_win64_PyPy.zip` | Windows x64向け。PyPy 同梱 |
+| `BadAppleERB_79x24_v1.0.1_linux64_PyPy.tar.gz` | Linux x86_64向け。PyPy 同梱 |
+| `BadAppleERB_79x24_v1.0.1_source.zip` | 生成用スクリプト、参照データ、実行用ファイルを含むソース一式 |
+| `BadAppleERB_79x24_v1.0.1_verification.json` | 再構成・再生処理などの確認結果 |
 
 アーカイブはフォルダーごと、書き込み可能な場所へ展開してください。端末は **80桁×25行以上**にし、24ビットカラー、ANSI の画面制御、日本語を表示できる等幅フォントを使用します。本編はその中の79桁×24行を使います。
 
@@ -67,11 +67,15 @@ Windows 版は Windows UCRT と Microsoft x64 Visual C++ ランタイム、Linux
 | 映像の時間軸 | 30 fps、6,573フレーム、219.100秒 |
 | 表示文字 | 半角の `#` と空白 |
 | 音声 | なし |
-| 同梱処理系 | PyEmuera 3.0.0、PyPy 8.0.1（Python 3.12.15） |
+| 同梱処理系 | PyEmuera 3.1.0、PyPy 8.0.1（Python 3.12.15） |
 
 元動画を固定条件で79×24セルに縮小し、横方向の区間を時間に沿って追跡した数値モデルを用います。再生時には、各区間の左端・右端・明度を整数式で求め、色付きの `#` と空白から各行を組み立てます。通常の再生に元の MP4、FFmpeg、NumPy は不要です。
 
 一致の基準は、縮小後の79×24セルの明度です。端末での見た目にはフォントの字形、行間、文字セルの縦横比が影響します。元映像の4:3に近づけるには、文字セルの高さを幅の約2.47倍にするのが目安です。詳しい生成方法と両再生方式は [HOW_IT_WORKS_ja.txt](runtime/HOW_IT_WORKS_ja.txt) にまとめています。
+
+## PyEmuera 3.1.0 での再生性能
+
+Linux の全編検証では、PyPy 8.0.1 を用いた時間同期再生は **29.92 fps（6,555/6,573コマ）**、全フレーム再生は **30.00 fps（6,573/6,573コマ）** で、どちらも219.100秒でした。Windows 10での時間同期はPyPyで29.4 fps、CPythonで5.9 fpsでした。計測条件と出典は[日英リリースノート](docs/RELEASE_NOTES_ja_en.md)を参照してください。
 
 ## ソースから実行する
 
@@ -108,7 +112,7 @@ PYEMUERA_PYTHON=python3 sh ./run.sh
 | `compiler_geometry.py` | 参照配列から区間の位置・明度の数値モデルを生成 |
 | `pack_geometry.py` | 共有係数と配布用数値データを出力 |
 | `baseline/` / `validation/` | 再構成・再生・メニュー・UTF-8 起動の検証コードと記録 |
-| `bundle_release.py` | 記録済みハッシュを照合して、PyPy 同梱版とソースアーカイブを作成 |
+| `upgrade_runtime.py` | ランタイムの回帰検証と PyPy 同梱版・ソースアーカイブの作成 |
 | [docs/BUILD_RELEASES.md](docs/BUILD_RELEASES.md) | 配布アーカイブの再構築手順 / Rebuilding release archives |
 
 ## ライセンスとクレジット
@@ -128,6 +132,8 @@ Type a number and press Enter:
 - **`0` — Exit.** Playback returns to the menu automatically; Ctrl+C interrupts the program.
 
 The Windows launcher configures UTF-8 through `console_utf8.py` and restores the changed console code pages afterward. Keep the launcher and helper from the same package together. The final movie frame is displayed in time-synchronized mode; work that crosses the end boundary can extend playback by the processing time required to finish.
+
+With PyEmuera 3.1.0 and PyPy 8.0.1, Linux full-length playback reached 29.92 fps in time-synchronized mode and 30.00 fps in all-frame mode, both taking 219.100 seconds. The published Windows 10 time-synchronized measurements are 29.4 fps with PyPy and 5.9 fps with CPython. See the [release notes](docs/RELEASE_NOTES_ja_en.md) for measurement conditions and sources.
 
 To run the repository with an installed Python 3.10 or later, enter `runtime/` and run `python -B console_utf8.py PyEmuera.pyz .`. Use `python3` if that is your interpreter's command name. Normal playback does not require the original MP4, FFmpeg, or NumPy.
 

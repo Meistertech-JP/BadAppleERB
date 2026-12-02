@@ -33,7 +33,7 @@ Bad Apple!! ERB の独自のプログラムコードと説明文は、同梱の 
 
 ### 同梱ソフトウェア
 
-- **[PyEmuera 3.0.0](https://github.com/Meistertech-JP/PyEmuera/releases/tag/v3.0.0)**: `PyEmuera.pyz` を収録しています。MIT License と関連する告知・ライセンスは `third_party/PyEmuera/` にあります。
+- **[PyEmuera 3.1.0](https://github.com/Meistertech-JP/PyEmuera/releases/tag/v3.1.0)**: `PyEmuera.pyz` を収録しています。MIT License と関連する告知・ライセンスは `third_party/PyEmuera/` にあります。
 - **[PyPy 8.0.1 / Python 3.12.15](https://doc.pypy.org/release-v8.0.1.html)**: Windows x64版・Linux x86_64版の実行用アーカイブに、公式配布物を同梱しています。PyPy 本体と同梱ライブラリーのライセンスは `pypy/LICENSE` およびその配下の各ライセンス文書にあります。取得元・ハッシュ・構成の記録は `third_party/PyPy/` にあります。
 
 上記の相対パスは実行用パッケージのルートを基準とします。ソースツリーでは `runtime/` 以下が対応します。PyPy 本体は実行用アーカイブに含まれます。
@@ -68,7 +68,7 @@ Music credits follow [Alstroemeria Records' official page](https://alst.net/lice
 
 ### Bundled software
 
-- **[PyEmuera 3.0.0](https://github.com/Meistertech-JP/PyEmuera/releases/tag/v3.0.0)** is included as `PyEmuera.pyz`. Its MIT License and accompanying notices are preserved under `third_party/PyEmuera/`.
+- **[PyEmuera 3.1.0](https://github.com/Meistertech-JP/PyEmuera/releases/tag/v3.1.0)** is included as `PyEmuera.pyz`. Its MIT License and accompanying notices are preserved under `third_party/PyEmuera/`.
 - **[PyPy 8.0.1 / Python 3.12.15](https://doc.pypy.org/release-v8.0.1.html)** is bundled from the official Windows x64 and Linux x86_64 distributions in the corresponding runtime archives. Its license and bundled-library notices are preserved in `pypy/LICENSE` and the other license files within that directory. Download provenance, hashes, and file inventories are recorded under `third_party/PyPy/`.
 
 These component paths are relative to the runtime-package root, or to `runtime/` in the source tree. The PyPy interpreter itself is included in the runtime archives.

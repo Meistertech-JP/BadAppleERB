@@ -62,7 +62,7 @@ The default launchers choose an interpreter in this order:
 2. The bundled PyPy executable.
 3. `python` on Windows, or `python3` on Linux, otherwise.
 
-The packages contain **PyPy 8.0.1**, with **Python 3.12.15** compatibility, and **PyEmuera 3.0.0**. Upstream identifies the Python 3.12 implementation in this PyPy release as beta. Interpreter licenses and component notices are included under `pypy/` and `third_party/`; version and archive information is recorded in `third_party/PyPy/bundle_provenance.json`.
+The packages contain **PyPy 8.0.1**, with **Python 3.12.15** compatibility, and **PyEmuera 3.1.0**. Upstream identifies the Python 3.12 implementation in this PyPy release as beta. Interpreter licenses and component notices are included under `pypy/` and `third_party/`; version and archive information is recorded in `third_party/PyPy/bundle_provenance.json`.
 
 An installed **CPython 3.10 or later** can run the same ERB and menu. On Windows, use:
 

@@ -1,4 +1,8 @@
-# Bad Apple!! ERB — リリースノート / Release notes
+# Bad Apple!! ERB v1.0.1 — リリースノート / Release notes
+
+PyEmuera 3.1.0 へのランタイム更新。数値モデル、描画、再生方式、メニュー、PyPy は従来版と共通です。
+
+Runtime update to PyEmuera 3.1.0. The numerical model, renderer, playback modes, menu and PyPy are unchanged.
 
 ![Bad Apple!! ERB — 79×24-cell animation excerpt](highlights.webp)
 
@@ -22,6 +26,23 @@
 
 両方式は共通の数値モデルと描画処理を使用します。時間同期は30 fps・**219.100秒（3分39.1秒）**の時間軸を基準に進み、最終フレームを表示します。終端をまたいだ計算・表示に必要な時間は、目標時間を超過することがあります。全フレームはコマを省略せず、処理性能に応じて再生時間が長くなります。
 
+### 全編再生の計測（PyEmuera 3.1.0）
+
+| 環境・処理系 | 再生方式 | 平均 fps | 計算・表示コマ数 | 省略コマ数 | 映像区間 |
+|---|---|---:|---:|---:|---:|
+| Windows 10 / ConPTY・PyPy 8.0.1 | 時間同期 | 29.4 | — | — | — |
+| Windows 10 / ConPTY・CPython 3.12.10 | 時間同期 | 5.9 | — | — | — |
+| Ubuntu 24.04 / PTY・PyPy 8.0.1 | 時間同期 | 29.92 | 6,555 | 18 | 219.100秒 |
+| Ubuntu 24.04 / PTY・PyPy 8.0.1 | 全フレーム | 30.00 | 6,573 | 0 | 219.100秒 |
+| Debian 13.3 / PTY・CPython 3.13.5 | 時間同期 | 7.06 | 1,546 | 5,027 | 219.100秒 |
+| Debian 13.3 / PTY・PyPy 8.0.1 | 時間同期 | 27.81 | 6,093 | 480 | 219.100秒 |
+
+80×25 の端末に79×24セルの映像を出力した計測例。Linux の全フレーム再生では、全コマを省略せずに原映像の時間内に再生した。Linux の時間同期で選んだ全6,555コマと、全フレームモードで計算した全6,573コマの端末出力は、連続する同一画面をまとめた照合でそれぞれ6,412画面、6,428画面が一致した。CPython 3.12.16 と PyPy 8.0.1 の論理セル照合でも、それぞれ全12,462,408セルが一致した。
+
+Debian 13.3での追加計測は、AMD EPYC 9V74環境でCPUアフィニティを2コアずつ分離して同時に実行した。両処理系とも端末出力の照合に合格し、再生時間の超過は0 msだった。共有ホスト資源と処理系のバージョンが異なるため、Ubuntu・Windowsの値とは別の計測例として扱う。[追加計測記録](../validation/runtime_3_1_0_linux_additional.json)
+
+Windows の値は [PyEmuera 3.1.0 README](https://github.com/Meistertech-JP/PyEmuera/blob/v3.1.0/README_ja.md#pypy)、Ubuntu の値は [全編回帰検証](https://github.com/Meistertech-JP/BadAppleERB/actions/runs/46784917053)（`BA_REALTIME_AUDIT`、`BA_PLAY`）による。平均 fps は映像区間の計算・表示コマ数を再生秒数で割った値。初期化・データ読み込み・メニューの操作時間は含めない。異なる環境での観測値であり、すべての環境で同じ速度になることを保証するものではない。
+
 ### Windows の UTF-8 起動処理
 
 `BadAppleERB.cmd` は `console_utf8.py` を通して起動し、コンソールの入出力と Python の標準ストリームを UTF-8 に設定します。日本語メニューの出力とコンソールのコードページをそろえ、起動前の入力・出力コードページをそれぞれ保存して、終了処理で復元します。`BadAppleERB_CPython.cmd` も同じ起動経路を使用します。
@@ -34,12 +55,12 @@ GitHub の Releases に、次のファイルを収録します。
 
 | ファイル | 内容 |
 |---|---|
-| `BadAppleERB_79x24_menu_win64_PyPy.zip` | Windows x64実行用。PyPy 同梱 |
-| `BadAppleERB_79x24_menu_linux64_PyPy.tar.gz` | Linux x86_64実行用。PyPy 同梱 |
-| `BadAppleERB_79x24_menu_source.zip` | 生成用スクリプト、参照データ、実行用ファイルを含むソース一式 |
-| `BadAppleERB_79x24_menu_verification.json` | 再構成・再生処理などの確認結果 |
+| `BadAppleERB_79x24_v1.0.1_win64_PyPy.zip` | Windows x64実行用。PyPy 同梱 |
+| `BadAppleERB_79x24_v1.0.1_linux64_PyPy.tar.gz` | Linux x86_64実行用。PyPy 同梱 |
+| `BadAppleERB_79x24_v1.0.1_source.zip` | 生成用スクリプト、参照データ、実行用ファイルを含むソース一式 |
+| `BadAppleERB_79x24_v1.0.1_verification.json` | 再構成・再生処理などの確認結果 |
 
-実行用パッケージは **PyEmuera 3.0.0** と **PyPy 8.0.1（Python 3.12.15）** を使用します。PyPy の Python 3.12 実装は上流で beta と位置づけられています。通常の再生に元の MP4、FFmpeg、NumPy は不要です。
+実行用パッケージは **PyEmuera 3.1.0** と **PyPy 8.0.1（Python 3.12.15）** を使用します。PyPy の Python 3.12 実装は上流で beta と位置づけられています。通常の再生に元の MP4、FFmpeg、NumPy は不要です。
 
 ### 起動と表示条件
 
@@ -84,6 +105,23 @@ Type a number and press Enter. Playback returns to the menu for another selectio
 
 Both modes share the numerical model and renderer. Time-synchronized playback follows the **30 fps, 219.100-second** timeline and displays the final frame. Calculation or presentation that crosses the end boundary can extend playback by the work required to finish. All-frame playback preserves every frame and can take longer when processing is slow.
 
+### Full-length playback measurements (PyEmuera 3.1.0)
+
+| Environment and interpreter | Playback mode | Mean fps | Calculated/presented frames | Skipped frames | Movie duration |
+|---|---|---:|---:|---:|---:|
+| Windows 10 / ConPTY · PyPy 8.0.1 | Time-synchronized | 29.4 | — | — | — |
+| Windows 10 / ConPTY · CPython 3.12.10 | Time-synchronized | 5.9 | — | — | — |
+| Ubuntu 24.04 / PTY · PyPy 8.0.1 | Time-synchronized | 29.92 | 6,555 | 18 | 219.100 s |
+| Ubuntu 24.04 / PTY · PyPy 8.0.1 | All frames | 30.00 | 6,573 | 0 | 219.100 s |
+| Debian 13.3 / PTY · CPython 3.13.5 | Time-synchronized | 7.06 | 1,546 | 5,027 | 219.100 s |
+| Debian 13.3 / PTY · PyPy 8.0.1 | Time-synchronized | 27.81 | 6,093 | 480 | 219.100 s |
+
+These observations use a 79 × 24-cell movie in an 80 × 25 terminal. In the Linux all-frame run, every source frame was calculated and presented within the original duration. After collapsing consecutive identical images, all 6,412 distinct presentations in the time-synchronized run and all 6,428 in the all-frame run matched the reference. The logical-cell verification with CPython 3.12.16 and PyPy 8.0.1 also matched all 12,462,408 cells for each interpreter.
+
+The additional Debian 13.3 measurements ran concurrently on disjoint two-CPU affinity sets on an AMD EPYC 9V74 host. Both terminal-output comparisons passed with zero timeline overrun. Shared resources and interpreter versions differ from the other environments, so these results are reported separately. [Additional measurement record](../validation/runtime_3_1_0_linux_additional.json).
+
+Windows observations: [PyEmuera 3.1.0 README](https://github.com/Meistertech-JP/PyEmuera/blob/v3.1.0/README_en.md#pypy). Ubuntu observations: [full regression run](https://github.com/Meistertech-JP/BadAppleERB/actions/runs/46784917053) (`BA_REALTIME_AUDIT` and `BA_PLAY`). Mean fps is the number of calculated/presented frames divided by the movie duration. Initialization, payload loading and menu interaction are excluded. These are observations from different environments, not a guaranteed speed or a controlled cross-platform comparison.
+
 ### Windows UTF-8 startup
 
 `BadAppleERB.cmd` starts the engine through `console_utf8.py`, which aligns console input, console output, and Python text streams with UTF-8. It preserves the original input and output code pages separately and restores changed pages during shutdown. `BadAppleERB_CPython.cmd` uses the same startup path.
@@ -96,12 +134,12 @@ The GitHub release includes:
 
 | File | Contents |
 |---|---|
-| `BadAppleERB_79x24_menu_win64_PyPy.zip` | Windows x64 runtime with bundled PyPy. |
-| `BadAppleERB_79x24_menu_linux64_PyPy.tar.gz` | Linux x86_64 runtime with bundled PyPy. |
-| `BadAppleERB_79x24_menu_source.zip` | Build scripts, reference data, and runtime files. |
-| `BadAppleERB_79x24_menu_verification.json` | Reconstruction and playback verification results. |
+| `BadAppleERB_79x24_v1.0.1_win64_PyPy.zip` | Windows x64 runtime with bundled PyPy. |
+| `BadAppleERB_79x24_v1.0.1_linux64_PyPy.tar.gz` | Linux x86_64 runtime with bundled PyPy. |
+| `BadAppleERB_79x24_v1.0.1_source.zip` | Build scripts, reference data, and runtime files. |
+| `BadAppleERB_79x24_v1.0.1_verification.json` | Reconstruction and playback verification results. |
 
-The runtime bundles use **PyEmuera 3.0.0** and **PyPy 8.0.1 with Python 3.12.15**. Upstream identifies this Python 3.12 implementation as beta. Normal playback does not require the original MP4, FFmpeg, or NumPy.
+The runtime bundles use **PyEmuera 3.1.0** and **PyPy 8.0.1 with Python 3.12.15**. Upstream identifies this Python 3.12 implementation as beta. Normal playback does not require the original MP4, FFmpeg, or NumPy.
 
 ### Startup and display requirements
 
